@@ -9,6 +9,11 @@
             "name": "Tic-Tac-Toe",
             "author": "sabirhusseinbalal",
             "url": "games/sabirhusseinbalal/tic-tac-toe/"
+        },
+        {
+            "name": "Schnake",
+            "author": "wiredkonst",
+            "url": "games/wiredkonst/schnake/"
         }
     ],
     "contributors": [
@@ -19,8 +24,12 @@
         {
             "username": "sabirhusseinbalal",
             "profile": "https://github.com/sabirhusseinbalal"
+        },
+        {
+            "username": "wiredkonst",
+            "profile": "https://github.com/wiredkonst"
         }
     ],
-    "totalGames": 2,
-    "totalContributors": 2
+    "totalGames": 3,
+    "totalContributors": 3
 }
