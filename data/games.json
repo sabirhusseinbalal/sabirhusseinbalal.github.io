@@ -16,7 +16,8 @@
                 "number-guessing",
                 "casual"
             ],
-            "likesIssue": null
+            "likesIssue": null,
+            "firstContributor": false
         },
         {
             "name": "Tic-Tac-Toe",
@@ -34,7 +35,8 @@
                 "two-player",
                 "strategy"
             ],
-            "likesIssue": null
+            "likesIssue": null,
+            "firstContributor": false
         },
         {
             "name": "Schnake",
@@ -51,7 +53,8 @@
                 "snake",
                 "arcade"
             ],
-            "likesIssue": null
+            "likesIssue": null,
+            "firstContributor": true
         }
     ],
     "contributors": [
