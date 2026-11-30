@@ -108,6 +108,17 @@ async function loadLikeCount(issueNumber, countElement) {
 function createGameCard(game) {
     const card = document.createElement('div');
     card.className = 'game';
+    
+    // Special badge for the first contributor's game.
+    if (game.firstContributor === true) {
+        card.classList.add('first-contributor-game');
+    
+        const badge = document.createElement('span');
+        badge.className = 'game-badge';
+        badge.textContent = '1st contributor';
+    
+        card.appendChild(badge);
+    }
 
     // Game information
     const info = document.createElement('div');
