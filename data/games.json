@@ -1,19 +1,20 @@
 {
     "games": [
-         {
-            "name": "Schnake",
-            "author": "wiredkonst",
-            "url": "games/wiredkonst/schnake/",
-            "description": "A classic snake game controlled with the arrow keys.",
+        {
+            "name": "Guess Number Game",
+            "author": "it4chiuchiha",
+            "url": "games/it4chiuchiha/guess-number/",
+            "description": "Guess the secret number between 1 and 100.",
             "platforms": [
                 "desktop"
             ],
             "controls": [
-                "keyboard"
+                "keyboard",
+                "mouse"
             ],
             "tags": [
-                "snake",
-                "arcade"
+                "number-guessing",
+                "casual"
             ],
             "likesIssue": null
         },
@@ -36,36 +37,35 @@
             "likesIssue": null
         },
         {
-            "name": "Guess Number Game",
-            "author": "it4chiuchiha",
-            "url": "games/it4chiuchiha/guess-number/",
-            "description": "Guess the secret number between 1 and 100.",
+            "name": "Schnake",
+            "author": "wiredkonst",
+            "url": "games/wiredkonst/schnake/",
+            "description": "A classic snake game controlled with the arrow keys.",
             "platforms": [
                 "desktop"
             ],
             "controls": [
-                "keyboard",
-                "mouse"
+                "keyboard"
             ],
             "tags": [
-                "number-guessing",
-                "casual"
+                "snake",
+                "arcade"
             ],
             "likesIssue": null
         }
     ],
     "contributors": [
         {
-            "username": "wiredkonst",
-            "profile": "https://github.com/wiredkonst"
+            "username": "it4chiuchiha",
+            "profile": "https://github.com/it4chiuchiha"
         },
-          {
+        {
             "username": "sabirhusseinbalal",
             "profile": "https://github.com/sabirhusseinbalal"
         },
-         {
-            "username": "it4chiuchiha",
-            "profile": "https://github.com/it4chiuchiha"
+        {
+            "username": "wiredkonst",
+            "profile": "https://github.com/wiredkonst"
         }
     ],
     "totalGames": 3,
