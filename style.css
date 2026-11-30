@@ -268,6 +268,7 @@ body {
     background: var(--card);
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 12px;
+    position: relative;
 
     transition: 0.3s;
 }
@@ -391,6 +392,28 @@ body {
     font-size: 12px;
 }
 
+/* FIRST CONTRIBUTOR BADGE */
+
+.game.first-contributor-game {
+    padding-top: 48px;
+}
+
+.game-badge {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+
+    padding: 5px 9px;
+
+    color: var(--red);
+    background: rgba(230, 57, 70, 0.12);
+
+    border: 1px solid rgba(230, 57, 70, 0.35);
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: bold;
+}
       
 /* CONTRIBUTORS */
 
