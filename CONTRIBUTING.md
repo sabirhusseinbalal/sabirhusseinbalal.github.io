@@ -1,8 +1,8 @@
 # CONTRIBUTING
 
-This project is created by those who like to make and share games.
+Hey! Thanks for wanting to add your game here.
 
-Thanks to all those who have contributed!
+This project is created for people who like to create and share games. Don't need to be an expert. Simply come up with an idea and try it out!
 
 ## What we accept
 
@@ -15,21 +15,84 @@ Every game must be:
 
 ## The rules 
 
-1. Use only HTML, CSS and JavaScript.
-2. While use of AI tools is allowed, you should know what you are submitting.
+These are the usual rules for game contributions:
+
+1. Use only `HTML`, `CSS` and `JavaScript`.
+2. While use of AI tools is allowed, but you should know what you are submitting.
 3. Avoid any frameworks and there are no libraries. Plain code only.
 4. No images, audio, video, GIFs, SVG files or custom fonts. Make your visuals with CSS, HTML, text and Unicode characters (like ❤ or ★).
-5. 1 game per folder, 1 game per pull request.
-6. The game should be available for both mobile and desktop.
+5. One game per folder and one game per Pull Request.
+6. Desktop-only and mobile-only games are welcome too. Just mention which devices your game supports.
 7. Explain your game. Add a brief "How to play" description to the game page, and include simple comments in your code.
 8. Be able to describe what your code does when I ask. The review is a part of this.
 9. Do not copy another contributor's game and do not use characters, names or code that is not original without permission.
 10. No ads, no trackers, no malicious code, no network request (no fetch, no external links or scripts).
 11. Keep it small. The size of a game folder should not exceed 500KB.
 
-## Folder structure
+## How to contribute
 
-Create a folder with your GitHub username, and then create one folder for each game:
+### 1. Fork this repository
+
+Click the **Fork** button at the top right of this page.
+
+<img src="assets/fork-button.png" width="400" alt="The Fork button on GitHub">
+
+### 2. Clone your fork
+
+On your fork, click the green **Code** button and copy the link.
+
+<img src="assets/code-button.png" width="400" alt="The green Code button on GitHub">
+
+<img src="assets/copy-link.png" width="400" alt="Copying the repository link">
+
+Then run this in your terminal (use your own username):
+
+```bash
+git clone https://github.com/your-username/sabirhusseinbalal.github.io.git
+```
+
+```bash
+cd sabirhusseinbalal.github.io
+```
+
+### 3. Create a branch
+
+```bash
+git switch -c add-your-game-name
+```
+
+For example: `git switch -c add-memory-game`
+
+<details>
+<summary>Got an error with git switch?</summary>
+
+You probably have an older version of Git. Use this instead:
+
+```bash
+git checkout -b add-your-game-name
+```
+
+</details>
+
+### 4. Add your game
+
+Create a folder, using your GitHub username and your game name:
+
+```
+games/your-username/your-game-name/
+```
+
+By default, put these three files inside:
+
+```
+index.html
+style.css
+script.js
+```
+
+Open `index.html` in your browser and test your game.
+
+## 5. Folder structure
 
 ```
 games/
@@ -40,7 +103,9 @@ games/
         └── script.js
 ```
 
-- Use the lowercase version of your username.
+A few naming things:
+
+- Use the lowercase version of your GitHub username.
 - Game folder names are all lowercase with only numbers, letters and hyphens. No spaces. Example: `number-guess`.
 - There are exactly these three files, and they are always named as such in every game.
 - No README, image or other file in a game folder.
@@ -49,7 +114,7 @@ games/
 
 ## Your index.html
 
-Your game page should have:
+our game page should have:
 
 - Your game name inside `<title>`. It is used as the name for the game on the website.
 - This line in the `<head>`, so it works on phones:
@@ -62,7 +127,22 @@ You can start from this:
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>My Game Name</title>
+    <meta name="description" content="">
+
+    <!-- Supported devices: desktop, mobile, or desktop, mobile -->
+    <meta name="game:platforms" content="">
+
+    <!-- Controls: keyboard, mouse, touch -->
+    <meta name="game:controls" content="">
+
+    <!-- Add game tags, separated by commas -->
+    <meta name="game:tags" content="">
+
+    <!-- Optional: GitHub issue number for game likes -->
+    <meta name="game:likes-issue" content="">
+
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -85,7 +165,17 @@ You can start from this:
 <script src="script.js"></script>
 ```
 
-## Pull request
+### 6. Save and upload your work
+
+```bash
+git add .
+git commit -m "Add memory game"
+git push origin add-your-game-name
+```
+
+## 7. Open a Pull Request
+
+Go to your fork on GitHub. Click **Compare & pull request**, fill in the form, and send it. I'll review it and reply.
 
 In a pull request discuss a few lines about:
 
@@ -93,13 +183,31 @@ In a pull request discuss a few lines about:
 - How to play it
 - How your code is structured (e.g., the use of variables)
 
+---
+
+## About the rules
+
+Rules are here to keep things safe and running smoothly, not to stop good ideas.
+
+Broke a rule? Don't panic!
+
+Perhaps, you need an additional image, sounds, even more files, or a bit more space. Simply write the reason in your PR.
+
+If you are doing a project that I like, it's safe and will not cause problems for people who visit the site, I might make an exception. I may also help compress or optimize your assets.
+
+Don't abandon a good idea because it does not meet all the guidelines. :3
+
+**One thing, however, never is okay – harmful code, malware, data stealing and unwanted tracking.**
+
 ## Review
 
-I will verify your game works, is played by the rules, and that you understand the game. If there is something to change I will let you know what and why. All is fine, this is normal. Reviews are how we all learn.
+I will review your game and let you know if anything is amiss.
+
+Please don't feel bad if I give you suggestions for changes. This is what is meant by contributing and we can learn from it together.
 
 ## License
 
-When sending a game, you agree to the sharing of the game under this project's [MIT License](LICENSE).
+By contributing, you agree to share your game under this project's [MIT License](LICENSE).
 
 ## Questions?
 

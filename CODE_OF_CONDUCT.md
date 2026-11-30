@@ -2,7 +2,7 @@
 
 ## Welcome
 
-This project is a safe space to build, share and learn games. Rather than experience, it does not matter. Everyone is welcome.
+This project is a safe space to build, share and learn games. Your experience doesn't matter. Everyone is welcome.
 
 ## Be Respectful
 

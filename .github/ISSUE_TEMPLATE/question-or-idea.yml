@@ -1,11 +1,13 @@
 name: Question or idea
-description: Ask a question or share an idea for the project
+description: Have a question or an idea for the project?
 labels: ["question"]
+
 body:
   - type: textarea
     id: message
     attributes:
-      label: What would you like to ask or suggest?
-      description: No question is too small.
+      label: What's on your mind?
+      description: Ask anything or share an idea. No question is too small!
+      placeholder: Write your question or idea here...
     validations:
       required: true

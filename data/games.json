@@ -3,17 +3,32 @@
         {
             "name": "Guess Number Game",
             "author": "it4chiuchiha",
-            "url": "games/it4chiuchiha/guess-number/"
+            "url": "games/it4chiuchiha/guess-number/",
+            "description": "",
+            "platforms": [],
+            "controls": [],
+            "tags": [],
+            "likesIssue": null
         },
         {
             "name": "Tic-Tac-Toe",
             "author": "sabirhusseinbalal",
-            "url": "games/sabirhusseinbalal/tic-tac-toe/"
+            "url": "games/sabirhusseinbalal/tic-tac-toe/",
+            "description": "",
+            "platforms": [],
+            "controls": [],
+            "tags": [],
+            "likesIssue": null
         },
         {
             "name": "Schnake",
             "author": "wiredkonst",
-            "url": "games/wiredkonst/schnake/"
+            "url": "games/wiredkonst/schnake/",
+            "description": "",
+            "platforms": [],
+            "controls": [],
+            "tags": [],
+            "likesIssue": null
         }
     ],
     "contributors": [

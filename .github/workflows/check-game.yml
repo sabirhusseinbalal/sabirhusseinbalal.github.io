@@ -93,7 +93,7 @@ jobs:
                   if "<title>" not in html:
                       errors.append("index.html needs a <title> with the game name.")
                   if "viewport" not in html:
-                      errors.append("index.html needs the viewport meta tag (for mobile).")
+                      errors.append("index.html needs the viewport meta tag. This is a page setup requirement, not a mobile-game requirement.")
 
           if errors:
               print("Problems found:")

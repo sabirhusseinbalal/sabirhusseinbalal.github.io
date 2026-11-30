@@ -2,19 +2,21 @@
 
 ## What to report
 
-If you find any, please tell us:
+Please report anything that could put visitors or the website at risk, including:
 
-- Any game that loads external code, logs users, or sends data to a location.
-- Discriminatory code that might damage visitors or steal data
-There are issues with the website and the workflows on GitHub.
+- A game that loads unexpected external code or sends visitor data somewhere.
+- Code that tracks visitors without their knowledge, steals information or harms their devices.
+- Security problems in the website or its GitHub Actions workflows.
 
 ## How to report
 
-Please don't open a public issue for security problems.
+Please don't post security problems in public issues or Pull Requests.
 
-Use the **Report a vulnerability** button in the Security tab of this repository. If you can't see it, message me on GitHub: [sabirhusseinbalal](https://github.com/sabirhusseinbalal).
+Use the **Report a vulnerability** button in the Security and quality tab if it's available.
 
-I'll respond as soon as I can, and get rid of a bad game in no time.
+If you can't find it, open an issue saying you've found a security concern, but don't include technical details. I'll help arrange a private way to discuss it.
+
+I'll review the report and take appropriate action.
 
 ## Supported versions
 

@@ -1,4 +1,5 @@
-// ---------- Red particles ----------
+// Red particles 
+
 const snowContainer = document.querySelector('.snow');
 const snowflakeCount = 60;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8,15 +9,15 @@ if (snowContainer && !reduceMotion) {
         const snowflake = document.createElement('div');
         snowflake.classList.add('snowflake');
 
-        // size: 4px to 10px
+        // Random size: 4px to 10px
         const size = Math.random() * 6 + 4;
         snowflake.style.width = `${size}px`;
         snowflake.style.height = `${size}px`;
 
-        // random place across the width, always starts above the screen
+        // Random horizontal position
         snowflake.style.left = `${Math.random() * 100}%`;
 
-        // negative delay = already falling when the page opens
+        // Start at different points in the animation
         const duration = Math.random() * 10 + 8;
         snowflake.style.animationDuration = `${duration}s`;
         snowflake.style.animationDelay = `-${Math.random() * duration}s`;
@@ -26,59 +27,232 @@ if (snowContainer && !reduceMotion) {
 }
 
 
-// ---------- Load games from data/games.json ----------
+// Game helpers
+
+const GITHUB_REPO = 'sabirhusseinbalal/sabirhusseinbalal.github.io';
+
+function formatLabel(value) {
+    return value
+        .replace(/[-_]/g, ' ')
+        .replace(/\b\w/g, letter => letter.toUpperCase());
+}
+
+
+// Create device, control and game-tag groups
+function addMetaGroup(container, label, values, type) {
+    if (!Array.isArray(values) || values.length === 0) {
+        return;
+    }
+
+    const group = document.createElement('div');
+    group.className = 'game-meta-group';
+
+    const heading = document.createElement('span');
+    heading.className = 'game-meta-label';
+    heading.textContent = label;
+
+    group.appendChild(heading);
+
+    values.forEach(value => {
+        if (typeof value !== 'string' || !value.trim()) {
+            return;
+        }
+
+        const chip = document.createElement('span');
+        chip.className = `game-chip ${type}`;
+        chip.textContent = formatLabel(value.trim());
+
+        group.appendChild(chip);
+    });
+
+    if (group.children.length > 1) {
+        container.appendChild(group);
+    }
+}
+
+
+// Load GitHub likes
+
+async function loadLikeCount(issueNumber, countElement) {
+    const apiURL =
+        `https://api.github.com/repos/${GITHUB_REPO}/issues/${issueNumber}`;
+
+    try {
+        const response = await fetch(apiURL, {
+            headers: {
+                Accept: 'application/vnd.github+json'
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error('Could not load game reactions.');
+        }
+
+        const issue = await response.json();
+
+        const likes = Number(issue.reactions?.['+1']) || 0;
+
+        countElement.textContent =
+            `${likes} ${likes === 1 ? 'like' : 'likes'}`;
+
+    } catch (error) {
+        // Keep the like link working even if the count cannot load.
+        countElement.textContent = 'Like on GitHub';
+        console.error(error);
+    }
+}
+
+
+// Create game cards
+
+function createGameCard(game) {
+    const card = document.createElement('div');
+    card.className = 'game';
+
+    // Game information
+    const info = document.createElement('div');
+    info.className = 'game-info';
+
+    const title = document.createElement('h3');
+    title.textContent = game.name || 'Untitled Game';
+
+    const author = document.createElement('p');
+    author.className = 'game-author';
+    author.append('by ');
+
+    const authorLink = document.createElement('a');
+    authorLink.href =
+        `https://github.com/${encodeURIComponent(game.author || '')}`;
+    authorLink.target = '_blank';
+    authorLink.rel = 'noopener noreferrer';
+    authorLink.textContent = game.author || 'Unknown';
+
+    author.appendChild(authorLink);
+    info.append(title, author);
+
+    // Game description
+    if (typeof game.description === 'string' && game.description.trim()) {
+        const description = document.createElement('p');
+        description.className = 'game-description';
+        description.textContent = game.description;
+
+        info.appendChild(description);
+    }
+
+    // Game metadata
+    const meta = document.createElement('div');
+    meta.className = 'game-meta';
+
+    addMetaGroup(meta, 'Devices', game.platforms, 'platform');
+    addMetaGroup(meta, 'Controls', game.controls, 'control');
+    addMetaGroup(meta, 'Tags', game.tags, 'tag');
+
+    if (meta.children.length > 0) {
+        info.appendChild(meta);
+    }
+
+    // Game actions
+    const actions = document.createElement('div');
+    actions.className = 'game-actions';
+
+    const playLink = document.createElement('a');
+    playLink.className = 'play-link';
+    playLink.href = game.url;
+    playLink.target = '_blank';
+    playLink.rel = 'noopener noreferrer';
+    playLink.textContent = 'Play';
+
+    actions.appendChild(playLink);
+
+    // Individual GitHub likes (only when an issue is connected)
+    const issueNumber = Number(game.likesIssue);
+
+    if (Number.isSafeInteger(issueNumber) && issueNumber > 0) {
+        const issueURL =
+            `https://github.com/${GITHUB_REPO}/issues/${issueNumber}`;
+
+        const likeLink = document.createElement('a');
+        likeLink.className = 'like-link';
+        likeLink.href = issueURL;
+        likeLink.target = '_blank';
+        likeLink.rel = 'noopener noreferrer';
+        likeLink.textContent = '👍 Like';
+
+        const count = document.createElement('span');
+        count.className = 'like-count';
+        count.textContent = 'Loading...';
+
+        actions.append(likeLink, count);
+
+        loadLikeCount(issueNumber, count);
+    }
+
+    card.append(info, actions);
+
+    return card;
+}
+
+
+// Load games from data/games.json 
+
 async function loadGames() {
     const gameList = document.getElementById('game-list');
     const contributorList = document.getElementById('contributor-list');
 
     try {
         const response = await fetch('data/games.json');
-        if (!response.ok) throw new Error('Could not load games.json');
+
+        if (!response.ok) {
+            throw new Error('Could not load games.json');
+        }
+
         const data = await response.json();
 
-        document.getElementById('total-games').textContent = data.totalGames;
-        document.getElementById('total-contributors').textContent = data.totalContributors;
+        const games = Array.isArray(data.games) ? data.games : [];
+        const contributors =
+            Array.isArray(data.contributors) ? data.contributors : [];
 
-        if (data.games.length > 0) {
-            gameList.innerHTML = '';
+        // Update community statistics
+        document.getElementById('total-games').textContent =
+            Number(data.totalGames) || games.length;
 
-            data.games.forEach(game => {
-                const card = document.createElement('div');
-                card.className = 'game';
+        document.getElementById('total-contributors').textContent =
+            Number(data.totalContributors) || contributors.length;
 
-                const info = document.createElement('div');
-                const title = document.createElement('h3');
-                title.textContent = game.name;
-                const author = document.createElement('p');
-                author.textContent = 'by ' + game.author;
-                info.append(title, author);
+        // Display games
+        if (games.length > 0) {
+            gameList.textContent = '';
 
-                const link = document.createElement('a');
-                link.className = 'play-link';
-                link.href = game.url;
-                link.target = '_blank';                  // opens in a new tab
-                link.rel = 'noopener noreferrer';
-                link.textContent = 'Play';
-
-                card.append(info, link);
-                gameList.appendChild(card);
+            games.forEach(game => {
+                gameList.appendChild(createGameCard(game));
             });
         }
 
-        if (data.contributors.length > 0) {
-            contributorList.innerHTML = '';
+        // Display contributors
+        if (contributors.length > 0) {
+            contributorList.textContent = '';
 
-            data.contributors.forEach(person => {
+            contributors.forEach(person => {
                 const card = document.createElement('div');
                 card.className = 'contributor';
 
-                // profile picture from GitHub
+                // GitHub profile picture
                 const avatar = document.createElement('img');
-                avatar.src = 'https://github.com/' + encodeURIComponent(person.username) + '.png?size=112';
+
+                avatar.src =
+                    'https://github.com/' +
+                    encodeURIComponent(person.username) +
+                    '.png?size=112';
+
                 avatar.alt = person.username + ' profile picture';
                 avatar.width = 56;
                 avatar.height = 56;
                 avatar.loading = 'lazy';
+
+                // Hide the image if GitHub doesn't provide it.
+                avatar.addEventListener('error', () => {
+                    avatar.hidden = true;
+                });
 
                 const info = document.createElement('div');
 
@@ -93,11 +267,14 @@ async function loadGames() {
 
                 info.append(name, link);
                 card.append(avatar, info);
+
                 contributorList.appendChild(card);
             });
         }
+
     } catch (error) {
-        console.error(error); // the "getting ready" messages stay on the page
+        console.error(error);
+        // The existing "getting ready" messages remain visible.
     }
 }
 
