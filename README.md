@@ -45,7 +45,6 @@ You can also make a Snake, an arcade game, or something completely different.
 - Desktop-only games? Welcome!
 - Mobile-only games? Welcome!
 - Games that play on both? Great!
-- Larger games with pictures or sounds? That's fine too.
 
 Simply tell people how to play your game and which controls and devices it will run on.
 
