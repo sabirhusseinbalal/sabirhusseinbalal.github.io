@@ -1,5 +1,4 @@
-// Red particles 
-
+// Red particles
 const snowContainer = document.querySelector('.snow');
 const snowflakeCount = 60;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,7 +37,32 @@ function formatLabel(value) {
 }
 
 
+// Convert numbers into 1st, 2nd, 3rd, 4th, etc.
+function ordinalLabel(value) {
+    const number = Number(value);
+
+    if (!Number.isSafeInteger(number) || number < 1) {
+        return '';
+    }
+
+    const lastTwo = number % 100;
+
+    if (lastTwo >= 11 && lastTwo <= 13) {
+        return `${number}th`;
+    }
+
+    const suffix = {
+        1: 'st',
+        2: 'nd',
+        3: 'rd'
+    }[number % 10] || 'th';
+
+    return `${number}${suffix}`;
+}
+
+
 // Create device, control and game-tag groups
+
 function addMetaGroup(container, label, values, type) {
     if (!Array.isArray(values) || values.length === 0) {
         return;
@@ -108,19 +132,40 @@ async function loadLikeCount(issueNumber, countElement) {
 function createGameCard(game) {
     const card = document.createElement('div');
     card.className = 'game';
-    
-    // Special badge for the first contributor's game.
-    if (game.firstContributor === true) {
-        card.classList.add('first-contributor-game');
-    
+
+    // Show the contributor number only on their first game.
+    let isFirstGame = game.isFirstGame === true;
+    let contributorNumber = Number(game.contributorNumber);
+
+    // Support the old JSON while the collection is being regenerated.
+    if (
+        game.isFirstGame === undefined &&
+        game.firstContributor === true
+    ) {
+        isFirstGame = true;
+        contributorNumber = 1;
+    }
+
+    if (
+        isFirstGame &&
+        Number.isSafeInteger(contributorNumber) &&
+        contributorNumber > 0
+    ) {
+        // Preserve the original special styling for the first contributor.
+        if (contributorNumber === 1) {
+            card.classList.add('first-contributor-game');
+        }
+
         const badge = document.createElement('span');
         badge.className = 'game-badge';
-        badge.textContent = '1st contributor';
-    
+        badge.textContent =
+            `${ordinalLabel(contributorNumber)} contributor`;
+
         card.appendChild(badge);
     }
 
     // Game information
+
     const info = document.createElement('div');
     info.className = 'game-info';
 
@@ -132,8 +177,10 @@ function createGameCard(game) {
     author.append('by ');
 
     const authorLink = document.createElement('a');
+
     authorLink.href =
         `https://github.com/${encodeURIComponent(game.author || '')}`;
+
     authorLink.target = '_blank';
     authorLink.rel = 'noopener noreferrer';
     authorLink.textContent = game.author || 'Unknown';
@@ -141,7 +188,9 @@ function createGameCard(game) {
     author.appendChild(authorLink);
     info.append(title, author);
 
+
     // Game description
+
     if (typeof game.description === 'string' && game.description.trim()) {
         const description = document.createElement('p');
         description.className = 'game-description';
@@ -150,7 +199,9 @@ function createGameCard(game) {
         info.appendChild(description);
     }
 
+
     // Game metadata
+
     const meta = document.createElement('div');
     meta.className = 'game-meta';
 
@@ -162,7 +213,9 @@ function createGameCard(game) {
         info.appendChild(meta);
     }
 
+
     // Game actions
+
     const actions = document.createElement('div');
     actions.className = 'game-actions';
 
@@ -175,7 +228,9 @@ function createGameCard(game) {
 
     actions.appendChild(playLink);
 
+
     // Individual GitHub likes (only when an issue is connected)
+
     const issueNumber = Number(game.likesIssue);
 
     if (Number.isSafeInteger(issueNumber) && issueNumber > 0) {
@@ -204,7 +259,7 @@ function createGameCard(game) {
 }
 
 
-// Load games from data/games.json 
+// Load games from data/games.json
 
 async function loadGames() {
     const gameList = document.getElementById('game-list');
@@ -220,17 +275,22 @@ async function loadGames() {
         const data = await response.json();
 
         const games = Array.isArray(data.games) ? data.games : [];
+
         const contributors =
             Array.isArray(data.contributors) ? data.contributors : [];
 
+
         // Update community statistics
+
         document.getElementById('total-games').textContent =
             Number(data.totalGames) || games.length;
 
         document.getElementById('total-contributors').textContent =
             Number(data.totalContributors) || contributors.length;
 
+
         // Display games
+
         if (games.length > 0) {
             gameList.textContent = '';
 
@@ -239,7 +299,9 @@ async function loadGames() {
             });
         }
 
+
         // Display contributors
+
         if (contributors.length > 0) {
             contributorList.textContent = '';
 
@@ -247,7 +309,9 @@ async function loadGames() {
                 const card = document.createElement('div');
                 card.className = 'contributor';
 
+
                 // GitHub profile picture
+
                 const avatar = document.createElement('img');
 
                 avatar.src =
@@ -265,10 +329,24 @@ async function loadGames() {
                     avatar.hidden = true;
                 });
 
+
+                // Contributor information
+
                 const info = document.createElement('div');
 
                 const name = document.createElement('h3');
                 name.textContent = person.username;
+
+                // Display permanent contributor rank.
+                const rankLabel = ordinalLabel(person.number);
+
+                if (rankLabel) {
+                    const rank = document.createElement('p');
+                    rank.className = 'contributor-rank';
+                    rank.textContent = `${rankLabel} contributor`;
+
+                    info.appendChild(rank);
+                }
 
                 const link = document.createElement('a');
                 link.href = person.profile;
@@ -276,7 +354,9 @@ async function loadGames() {
                 link.rel = 'noopener noreferrer';
                 link.textContent = 'View profile';
 
-                info.append(name, link);
+                info.prepend(name);
+                info.appendChild(link);
+
                 card.append(avatar, info);
 
                 contributorList.appendChild(card);
@@ -285,6 +365,7 @@ async function loadGames() {
 
     } catch (error) {
         console.error(error);
+
         // The existing "getting ready" messages remain visible.
     }
 }
