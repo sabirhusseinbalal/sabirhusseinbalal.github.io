@@ -1,9 +1,10 @@
 
 // Red particles
-
 const snowContainer = document.querySelector('.snow');
 const snowflakeCount = 60;
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+).matches;
 
 if (snowContainer && !reduceMotion) {
     for (let i = 0; i < snowflakeCount; i++) {
@@ -77,8 +78,16 @@ function createGameCard(game) {
     const card = document.createElement('div');
     card.className = 'game';
 
-    // Only the first contributor's first game gets a badge.
-    if (game.firstContributor === true) {
+    // Only the first contributor gets a badge.
+    // Their badge appears only on their first game.
+    const isFirstContributorGame =
+        game.firstContributor === true ||
+        (
+            game.contributorNumber === 1 &&
+            game.isFirstGame === true
+        );
+
+    if (isFirstContributorGame) {
         card.classList.add('first-contributor-game');
 
         const badge = document.createElement('span');
@@ -87,7 +96,6 @@ function createGameCard(game) {
 
         card.appendChild(badge);
     }
-
 
     // Game information
 
@@ -113,7 +121,6 @@ function createGameCard(game) {
     author.appendChild(authorLink);
     info.append(title, author);
 
-
     // Game description
 
     if (typeof game.description === 'string' && game.description.trim()) {
@@ -123,7 +130,6 @@ function createGameCard(game) {
 
         info.appendChild(description);
     }
-
 
     // Game metadata
 
@@ -137,7 +143,6 @@ function createGameCard(game) {
     if (meta.children.length > 0) {
         info.appendChild(meta);
     }
-
 
     // Game actions
 
@@ -179,7 +184,6 @@ async function loadGames() {
         const contributors =
             Array.isArray(data.contributors) ? data.contributors : [];
 
-
         // Update community statistics
 
         document.getElementById('total-games').textContent =
@@ -188,10 +192,9 @@ async function loadGames() {
         document.getElementById('total-contributors').textContent =
             Number(data.totalContributors) || contributors.length;
 
-
         // Display games
 
-        if (games.length > 0) {
+        if (gameList && games.length > 0) {
             gameList.textContent = '';
 
             games.forEach(game => {
@@ -199,16 +202,14 @@ async function loadGames() {
             });
         }
 
-
         // Display contributors
 
-        if (contributors.length > 0) {
+        if (contributorList && contributors.length > 0) {
             contributorList.textContent = '';
 
             contributors.forEach(person => {
                 const card = document.createElement('div');
                 card.className = 'contributor';
-
 
                 // GitHub profile picture
 
@@ -224,11 +225,11 @@ async function loadGames() {
                 avatar.height = 56;
                 avatar.loading = 'lazy';
 
-                // Hide the image if GitHub doesn't provide it.
+                // Hide image if GitHub doesn't provide it.
+
                 avatar.addEventListener('error', () => {
                     avatar.hidden = true;
                 });
-
 
                 // Contributor information
 
@@ -254,7 +255,7 @@ async function loadGames() {
     } catch (error) {
         console.error(error);
 
-        // The existing "getting ready" messages remain visible.
+        // Existing "getting ready" messages remain visible.
     }
 }
 
