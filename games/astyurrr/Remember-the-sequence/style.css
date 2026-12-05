@@ -1,1 +1,20 @@
+body {
+  display: flex;
+  background-color: khaki;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+td {
+  background-color: white;
+  height: 79px;
+  width: 79px;
+  text-align: center;
+  font-size: 50px;
+}
 
+tr {
+  background-image: linear-gradient(blue, white, blue);
+  background-repeat: no-repeat;
+}
