@@ -1,3 +1,4 @@
+
 name: Update Game Collection
 
 on:
@@ -38,7 +39,74 @@ jobs:
               "script.js"
           }
 
+          # Read permanent contributor history.
+          history_file = Path("data/contributor-history.json")
+
+          if not history_file.is_file():
+              raise SystemExit(
+                  "data/contributor-history.json was not found."
+              )
+
+          history_data = json.loads(
+              history_file.read_text(encoding="utf-8")
+          )
+
+          if (
+              not isinstance(history_data, dict)
+              or not isinstance(history_data.get("contributors"), list)
+          ):
+              raise SystemExit(
+                  "Invalid contributor-history.json structure."
+              )
+
+          history = history_data["contributors"]
+
+          history_by_username = {}
+          used_numbers = set()
+
+          # Check existing contributor records.
+          for person in history:
+              if not isinstance(person, dict):
+                  raise SystemExit(
+                      "Invalid contributor record in history."
+                  )
+
+              username = person.get("username")
+              number = person.get("number")
+              first_game = person.get("firstGame")
+
+              if not isinstance(username, str) or not username.strip():
+                  raise SystemExit(
+                      "Contributor history has an invalid username."
+                  )
+
+              if type(number) is not int or number < 1:
+                  raise SystemExit(
+                      f"Invalid contributor number for {username}."
+                  )
+
+              if not isinstance(first_game, str) or not first_game.strip():
+                  raise SystemExit(
+                      f"Missing firstGame for {username}."
+                  )
+
+              key = username.casefold()
+
+              if key in history_by_username:
+                  raise SystemExit(
+                      f"Duplicate contributor username: {username}"
+                  )
+
+              if number in used_numbers:
+                  raise SystemExit(
+                      f"Duplicate contributor number: {number}"
+                  )
+
+              history_by_username[key] = person
+              used_numbers.add(number)
+
           class GamePageParser(HTMLParser):
+
               def __init__(self):
                   super().__init__(convert_charrefs=True)
                   self.title_parts = []
@@ -83,19 +151,34 @@ jobs:
 
           def markdown_cell(value):
               value = str(value).replace("\\", "\\\\").replace("|", "\\|")
+
               return " ".join(
                   value.replace("\r", " ")
                   .replace("\n", " ")
                   .split()
               )
 
+          def ordinal(number):
+              number = int(number)
+              last_two = number % 100
+
+              if 11 <= last_two <= 13:
+                  suffix = "th"
+              else:
+                  suffix = {
+                      1: "st",
+                      2: "nd",
+                      3: "rd"
+                  }.get(number % 10, "th")
+
+              return f"{number}{suffix}"
+
           games_folder = Path("games")
           games = []
-          contributors = set()
 
           if games_folder.exists():
 
-              # Sort usernames alphabetically.
+              # Keep the existing alphabetical game order.
               for user_folder in sorted(games_folder.iterdir()):
 
                   if not user_folder.is_dir():
@@ -103,20 +186,58 @@ jobs:
 
                   username = user_folder.name
 
-                  # Sort game folders alphabetically.
+                  # Keep game folders alphabetically sorted.
                   for game_folder in sorted(user_folder.iterdir()):
 
                       if not game_folder.is_dir():
                           continue
 
                       # Every game needs the three main files.
-                      # Extra files are allowed here for games
-                      # accepted as exceptions.
+                      # Extra files remain allowed here.
                       if not all(
                           (game_folder / name).is_file()
                           for name in REQUIRED_FILES
                       ):
                           continue
+
+                      # Find or register this contributor.
+                      contributor = history_by_username.get(
+                          username.casefold()
+                      )
+
+                      if contributor is None:
+
+                          next_number = max(
+                              used_numbers,
+                              default=0
+                          ) + 1
+
+                          contributor = {
+                              "username": username,
+                              "number": next_number,
+                              "firstGame": game_folder.name
+                          }
+
+                          history.append(contributor)
+
+                          history_by_username[
+                              username.casefold()
+                          ] = contributor
+
+                          used_numbers.add(next_number)
+
+                          print(
+                              f"New contributor: {username} "
+                              f"({ordinal(next_number)})"
+                          )
+
+                      contributor_number = contributor["number"]
+
+                      # Check whether this is their original game.
+                      is_first_game = (
+                          game_folder.name.casefold()
+                          == contributor["firstGame"].casefold()
+                      )
 
                       index_file = game_folder / "index.html"
 
@@ -154,12 +275,6 @@ jobs:
                                   f"in {index_file}: {raw_issue!r}"
                               )
 
-                      # Only this exact game receives the badge.
-                      first_contributor = (
-                          username.lower() == "wiredkonst"
-                          and game_folder.name.lower() == "schnake"
-                      )
-
                       games.append({
                           "name": (
                               title
@@ -182,36 +297,41 @@ jobs:
                               parser.meta.get("game:tags", "")
                           ),
                           "likesIssue": likes_issue,
-                          "firstContributor": first_contributor
+
+                          # Keep the old field for compatibility.
+                          "firstContributor": (
+                              contributor_number == 1 and is_first_game
+                          ),
+
+                          # New permanent ranking information.
+                          "contributorNumber": contributor_number,
+                          "isFirstGame": is_first_game
                       })
 
-                      contributors.add(username)
+          # Keep contributor cards alphabetically sorted.
+          # Historical contributors stay listed even if games are deleted.
+          contributor_list = [
+              {
+                  "username": person["username"],
+                  "profile": (
+                      f"https://github.com/{person['username']}"
+                  ),
+                  "number": person["number"]
+              }
+              for person in sorted(
+                  history,
+                  key=lambda person: person["username"].casefold()
+              )
+          ]
 
           data = {
               "games": games,
-              "contributors": [
-                  {
-                      "username": username,
-                      "profile": (
-                          f"https://github.com/{username}"
-                      )
-                  }
-                  for username in sorted(contributors)
-              ],
+              "contributors": contributor_list,
               "totalGames": len(games),
-              "totalContributors": len(contributors)
+              "totalContributors": len(contributor_list)
           }
 
-          # Generate games.json.
-          output = Path("data/games.json")
-          output.parent.mkdir(parents=True, exist_ok=True)
-
-          output.write_text(
-              json.dumps(data, indent=4, ensure_ascii=False) + "\n",
-              encoding="utf-8"
-          )
-
-          # Update only the games table in README.md.
+          # Read and validate README before writing generated files.
           readme_path = Path("README.md")
 
           if not readme_path.is_file():
@@ -237,6 +357,7 @@ jobs:
                   "The README game markers are in the wrong order."
               )
 
+          # Generate README game table.
           table_lines = [
               "| Game | Made by | Play |",
               "|:---|:---|:---:|"
@@ -251,9 +372,13 @@ jobs:
                   f"(https://github.com/{game['author']})"
               )
 
-              # Add the small badge only to Schnake.
-              if game["firstContributor"]:
-                  author_cell += " <sup>1st contributor</sup>"
+              # Show a rank only on the contributor's first game.
+              if game["isFirstGame"]:
+                  author_cell += (
+                      f" <sup>"
+                      f"{ordinal(game['contributorNumber'])} contributor"
+                      f"</sup>"
+                  )
 
               table_lines.append(
                   f"| {markdown_cell(game['name'])} | "
@@ -271,6 +396,26 @@ jobs:
               + readme[end:]
           )
 
+          # Save permanent contributor history.
+          history_file.write_text(
+              json.dumps(
+                  history_data,
+                  indent=4,
+                  ensure_ascii=False
+              ) + "\n",
+              encoding="utf-8"
+          )
+
+          # Generate games.json.
+          output = Path("data/games.json")
+          output.parent.mkdir(parents=True, exist_ok=True)
+
+          output.write_text(
+              json.dumps(data, indent=4, ensure_ascii=False) + "\n",
+              encoding="utf-8"
+          )
+
+          # Update only the Games section of README.
           readme_path.write_text(
               updated_readme,
               encoding="utf-8"
@@ -278,16 +423,16 @@ jobs:
 
           print("Game collection updated!")
           print("Games:", len(games))
-          print("Contributors:", len(contributors))
+          print("Contributors:", len(contributor_list))
           print("README game table updated.")
 
           first_games = [
               game["name"]
               for game in games
-              if game["firstContributor"]
+              if game["isFirstGame"]
           ]
 
-          print("First contributor games:", first_games)
+          print("First-contribution games:", first_games)
           PY
 
       - name: Commit updated collection
@@ -295,11 +440,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add data/games.json README.md
+          git add data/games.json data/contributor-history.json README.md
 
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Update game collection"
+            git commit -m "Update game collection and contributor history"
             git push
           fi
