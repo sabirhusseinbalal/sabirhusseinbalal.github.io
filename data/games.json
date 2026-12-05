@@ -17,7 +17,6 @@
                 "puzzle",
                 "casual"
             ],
-            "likesIssue": null,
             "firstContributor": false,
             "contributorNumber": 4,
             "isFirstGame": true
@@ -38,7 +37,6 @@
                 "number-guessing",
                 "casual"
             ],
-            "likesIssue": null,
             "firstContributor": false,
             "contributorNumber": 3,
             "isFirstGame": true
@@ -59,7 +57,6 @@
                 "two-player",
                 "strategy"
             ],
-            "likesIssue": null,
             "firstContributor": false,
             "contributorNumber": 2,
             "isFirstGame": true
@@ -79,7 +76,6 @@
                 "snake",
                 "arcade"
             ],
-            "likesIssue": null,
             "firstContributor": true,
             "contributorNumber": 1,
             "isFirstGame": true
