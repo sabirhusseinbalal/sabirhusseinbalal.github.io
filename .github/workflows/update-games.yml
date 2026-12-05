@@ -25,7 +25,6 @@ jobs:
         run: |
           python3 - <<'PY'
           import json
-          import re
           from html.parser import HTMLParser
           from pathlib import Path
 
@@ -158,27 +157,12 @@ jobs:
                   .split()
               )
 
-          def ordinal(number):
-              number = int(number)
-              last_two = number % 100
-
-              if 11 <= last_two <= 13:
-                  suffix = "th"
-              else:
-                  suffix = {
-                      1: "st",
-                      2: "nd",
-                      3: "rd"
-                  }.get(number % 10, "th")
-
-              return f"{number}{suffix}"
-
           games_folder = Path("games")
           games = []
 
           if games_folder.exists():
 
-              # Keep the existing alphabetical game order.
+              # Keep usernames alphabetically sorted.
               for user_folder in sorted(games_folder.iterdir()):
 
                   if not user_folder.is_dir():
@@ -227,15 +211,15 @@ jobs:
                           used_numbers.add(next_number)
 
                           print(
-                              f"New contributor: {username} "
-                              f"({ordinal(next_number)})"
+                              f"New contributor registered: {username} "
+                              f"(#{next_number})"
                           )
 
-                      contributor_number = contributor["number"]
-
-                      # Check whether this is their original game.
-                      is_first_game = (
-                          game_folder.name.casefold()
+                      # Only the first contributor's original game
+                      # receives the public badge.
+                      first_contributor = (
+                          contributor["number"] == 1
+                          and game_folder.name.casefold()
                           == contributor["firstGame"].casefold()
                       )
 
@@ -255,25 +239,6 @@ jobs:
                       title = " ".join(
                           "".join(parser.title_parts).split()
                       )
-
-                      raw_issue = parser.meta.get(
-                          "game:likes-issue", ""
-                      ).strip()
-
-                      likes_issue = None
-
-                      if raw_issue:
-                          if re.fullmatch(
-                              r"[1-9][0-9]*",
-                              raw_issue
-                          ):
-                              likes_issue = int(raw_issue)
-
-                          else:
-                              print(
-                                  f"Warning: invalid game:likes-issue "
-                                  f"in {index_file}: {raw_issue!r}"
-                              )
 
                       games.append({
                           "name": (
@@ -296,27 +261,17 @@ jobs:
                           "tags": split_values(
                               parser.meta.get("game:tags", "")
                           ),
-                          "likesIssue": likes_issue,
-
-                          # Keep the old field for compatibility.
-                          "firstContributor": (
-                              contributor_number == 1 and is_first_game
-                          ),
-
-                          # New permanent ranking information.
-                          "contributorNumber": contributor_number,
-                          "isFirstGame": is_first_game
+                          "firstContributor": first_contributor
                       })
 
           # Keep contributor cards alphabetically sorted.
-          # Historical contributors stay listed even if games are deleted.
+          # Historical contributors remain listed if their games are deleted.
           contributor_list = [
               {
                   "username": person["username"],
                   "profile": (
                       f"https://github.com/{person['username']}"
-                  ),
-                  "number": person["number"]
+                  )
               }
               for person in sorted(
                   history,
@@ -372,13 +327,9 @@ jobs:
                   f"(https://github.com/{game['author']})"
               )
 
-              # Show a rank only on the contributor's first game.
-              if game["isFirstGame"]:
-                  author_cell += (
-                      f" <sup>"
-                      f"{ordinal(game['contributorNumber'])} contributor"
-                      f"</sup>"
-                  )
+              # Only Schnake gets this badge.
+              if game["firstContributor"]:
+                  author_cell += " <sup>1st contributor</sup>"
 
               table_lines.append(
                   f"| {markdown_cell(game['name'])} | "
@@ -425,14 +376,14 @@ jobs:
           print("Games:", len(games))
           print("Contributors:", len(contributor_list))
           print("README game table updated.")
-
-          first_games = [
-              game["name"]
-              for game in games
-              if game["isFirstGame"]
-          ]
-
-          print("First-contribution games:", first_games)
+          print(
+              "First contributor games:",
+              [
+                  game["name"]
+                  for game in games
+                  if game["firstContributor"]
+              ]
+          )
           PY
 
       - name: Commit updated collection
