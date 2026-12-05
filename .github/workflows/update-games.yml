@@ -59,25 +59,20 @@ jobs:
               )
 
           history = history_data["contributors"]
-
           history_by_username = {}
           used_numbers = set()
 
-          # Check existing contributor records.
+          # Validate existing contributor records.
           for person in history:
               if not isinstance(person, dict):
-                  raise SystemExit(
-                      "Invalid contributor record in history."
-                  )
+                  raise SystemExit("Invalid contributor record.")
 
               username = person.get("username")
               number = person.get("number")
               first_game = person.get("firstGame")
 
               if not isinstance(username, str) or not username.strip():
-                  raise SystemExit(
-                      "Contributor history has an invalid username."
-                  )
+                  raise SystemExit("Invalid contributor username.")
 
               if type(number) is not int or number < 1:
                   raise SystemExit(
@@ -157,12 +152,27 @@ jobs:
                   .split()
               )
 
+          def ordinal(number):
+              number = int(number)
+              last_two = number % 100
+
+              if 11 <= last_two <= 13:
+                  suffix = "th"
+              else:
+                  suffix = {
+                      1: "st",
+                      2: "nd",
+                      3: "rd"
+                  }.get(number % 10, "th")
+
+              return f"{number}{suffix}"
+
           games_folder = Path("games")
           games = []
 
           if games_folder.exists():
 
-              # Keep usernames alphabetically sorted.
+              # Sort usernames alphabetically.
               for user_folder in sorted(games_folder.iterdir()):
 
                   if not user_folder.is_dir():
@@ -170,14 +180,13 @@ jobs:
 
                   username = user_folder.name
 
-                  # Keep game folders alphabetically sorted.
+                  # Sort game folders alphabetically.
                   for game_folder in sorted(user_folder.iterdir()):
 
                       if not game_folder.is_dir():
                           continue
 
                       # Every game needs the three main files.
-                      # Extra files remain allowed here.
                       if not all(
                           (game_folder / name).is_file()
                           for name in REQUIRED_FILES
@@ -211,15 +220,15 @@ jobs:
                           used_numbers.add(next_number)
 
                           print(
-                              f"New contributor registered: {username} "
-                              f"(#{next_number})"
+                              f"New contributor: {username} "
+                              f"({ordinal(next_number)})"
                           )
 
-                      # Only the first contributor's original game
-                      # receives the public badge.
-                      first_contributor = (
-                          contributor["number"] == 1
-                          and game_folder.name.casefold()
+                      contributor_number = contributor["number"]
+
+                      # Check whether this is their original game.
+                      is_first_game = (
+                          game_folder.name.casefold()
                           == contributor["firstGame"].casefold()
                       )
 
@@ -261,17 +270,26 @@ jobs:
                           "tags": split_values(
                               parser.meta.get("game:tags", "")
                           ),
-                          "firstContributor": first_contributor
+
+                          # Only the first contributor gets this badge.
+                          "firstContributor": (
+                              contributor_number == 1 and is_first_game
+                          ),
+
+                          # Keep permanent contributor information.
+                          "contributorNumber": contributor_number,
+                          "isFirstGame": is_first_game
                       })
 
-          # Keep contributor cards alphabetically sorted.
-          # Historical contributors remain listed if their games are deleted.
+          # Keep contributor records alphabetically sorted.
+          # Historical contributors remain even if their games are deleted.
           contributor_list = [
               {
                   "username": person["username"],
                   "profile": (
                       f"https://github.com/{person['username']}"
-                  )
+                  ),
+                  "number": person["number"]
               }
               for person in sorted(
                   history,
@@ -286,7 +304,7 @@ jobs:
               "totalContributors": len(contributor_list)
           }
 
-          # Read and validate README before writing generated files.
+          # Validate README before writing generated files.
           readme_path = Path("README.md")
 
           if not readme_path.is_file():
@@ -327,7 +345,7 @@ jobs:
                   f"(https://github.com/{game['author']})"
               )
 
-              # Only Schnake gets this badge.
+              # Show a badge ONLY for the first contributor's first game.
               if game["firstContributor"]:
                   author_cell += " <sup>1st contributor</sup>"
 
@@ -376,14 +394,14 @@ jobs:
           print("Games:", len(games))
           print("Contributors:", len(contributor_list))
           print("README game table updated.")
-          print(
-              "First contributor games:",
-              [
-                  game["name"]
-                  for game in games
-                  if game["firstContributor"]
-              ]
-          )
+
+          first_games = [
+              game["name"]
+              for game in games
+              if game["isFirstGame"]
+          ]
+
+          print("First-contribution games:", first_games)
           PY
 
       - name: Commit updated collection
