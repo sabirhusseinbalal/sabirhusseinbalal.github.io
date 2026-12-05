@@ -1,4 +1,3 @@
-
 name: Update Game Collection
 
 on:
@@ -404,12 +403,15 @@ jobs:
           print("First-contribution games:", first_games)
           PY
 
+      - name: Generate static homepage and sitemap
+        run: python3 scripts/generate_site.py
+
       - name: Commit updated collection
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add data/games.json data/contributor-history.json README.md
+          git add data/games.json data/contributor-history.json README.md index.html sitemap.xml
 
           if git diff --cached --quiet; then
             echo "No changes to commit."
