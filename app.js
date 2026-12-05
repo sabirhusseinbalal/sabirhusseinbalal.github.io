@@ -1,4 +1,6 @@
+
 // Red particles
+
 const snowContainer = document.querySelector('.snow');
 const snowflakeCount = 60;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,36 +30,10 @@ if (snowContainer && !reduceMotion) {
 
 // Game helpers
 
-const GITHUB_REPO = 'sabirhusseinbalal/sabirhusseinbalal.github.io';
-
 function formatLabel(value) {
     return value
         .replace(/[-_]/g, ' ')
         .replace(/\b\w/g, letter => letter.toUpperCase());
-}
-
-
-// Convert numbers into 1st, 2nd, 3rd, 4th, etc.
-function ordinalLabel(value) {
-    const number = Number(value);
-
-    if (!Number.isSafeInteger(number) || number < 1) {
-        return '';
-    }
-
-    const lastTwo = number % 100;
-
-    if (lastTwo >= 11 && lastTwo <= 13) {
-        return `${number}th`;
-    }
-
-    const suffix = {
-        1: 'st',
-        2: 'nd',
-        3: 'rd'
-    }[number % 10] || 'th';
-
-    return `${number}${suffix}`;
 }
 
 
@@ -95,74 +71,23 @@ function addMetaGroup(container, label, values, type) {
 }
 
 
-// Load GitHub likes
-
-async function loadLikeCount(issueNumber, countElement) {
-    const apiURL =
-        `https://api.github.com/repos/${GITHUB_REPO}/issues/${issueNumber}`;
-
-    try {
-        const response = await fetch(apiURL, {
-            headers: {
-                Accept: 'application/vnd.github+json'
-            }
-        });
-
-        if (!response.ok) {
-            throw new Error('Could not load game reactions.');
-        }
-
-        const issue = await response.json();
-
-        const likes = Number(issue.reactions?.['+1']) || 0;
-
-        countElement.textContent =
-            `${likes} ${likes === 1 ? 'like' : 'likes'}`;
-
-    } catch (error) {
-        // Keep the like link working even if the count cannot load.
-        countElement.textContent = 'Like on GitHub';
-        console.error(error);
-    }
-}
-
-
 // Create game cards
 
 function createGameCard(game) {
     const card = document.createElement('div');
     card.className = 'game';
 
-    // Show the contributor number only on their first game.
-    let isFirstGame = game.isFirstGame === true;
-    let contributorNumber = Number(game.contributorNumber);
-
-    // Support the old JSON while the collection is being regenerated.
-    if (
-        game.isFirstGame === undefined &&
-        game.firstContributor === true
-    ) {
-        isFirstGame = true;
-        contributorNumber = 1;
-    }
-
-    if (
-        isFirstGame &&
-        Number.isSafeInteger(contributorNumber) &&
-        contributorNumber > 0
-    ) {
-        // Preserve the original special styling for the first contributor.
-        if (contributorNumber === 1) {
-            card.classList.add('first-contributor-game');
-        }
+    // Only the first contributor's first game gets a badge.
+    if (game.firstContributor === true) {
+        card.classList.add('first-contributor-game');
 
         const badge = document.createElement('span');
         badge.className = 'game-badge';
-        badge.textContent =
-            `${ordinalLabel(contributorNumber)} contributor`;
+        badge.textContent = '1st contributor';
 
         card.appendChild(badge);
     }
+
 
     // Game information
 
@@ -227,31 +152,6 @@ function createGameCard(game) {
     playLink.textContent = 'Play';
 
     actions.appendChild(playLink);
-
-
-    // Individual GitHub likes (only when an issue is connected)
-
-    const issueNumber = Number(game.likesIssue);
-
-    if (Number.isSafeInteger(issueNumber) && issueNumber > 0) {
-        const issueURL =
-            `https://github.com/${GITHUB_REPO}/issues/${issueNumber}`;
-
-        const likeLink = document.createElement('a');
-        likeLink.className = 'like-link';
-        likeLink.href = issueURL;
-        likeLink.target = '_blank';
-        likeLink.rel = 'noopener noreferrer';
-        likeLink.textContent = '👍 Like';
-
-        const count = document.createElement('span');
-        count.className = 'like-count';
-        count.textContent = 'Loading...';
-
-        actions.append(likeLink, count);
-
-        loadLikeCount(issueNumber, count);
-    }
 
     card.append(info, actions);
 
@@ -337,25 +237,13 @@ async function loadGames() {
                 const name = document.createElement('h3');
                 name.textContent = person.username;
 
-                // Display permanent contributor rank.
-                const rankLabel = ordinalLabel(person.number);
-
-                if (rankLabel) {
-                    const rank = document.createElement('p');
-                    rank.className = 'contributor-rank';
-                    rank.textContent = `${rankLabel} contributor`;
-
-                    info.appendChild(rank);
-                }
-
                 const link = document.createElement('a');
                 link.href = person.profile;
                 link.target = '_blank';
                 link.rel = 'noopener noreferrer';
                 link.textContent = 'View profile';
 
-                info.prepend(name);
-                info.appendChild(link);
+                info.append(name, link);
 
                 card.append(avatar, info);
 
