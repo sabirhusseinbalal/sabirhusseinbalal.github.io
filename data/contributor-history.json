@@ -1,0 +1,24 @@
+{
+    "contributors": [
+        {
+            "username": "wiredkonst",
+            "number": 1,
+            "firstGame": "schnake"
+        },
+        {
+            "username": "sabirhusseinbalal",
+            "number": 2,
+            "firstGame": "tic-tac-toe"
+        },
+        {
+            "username": "it4chiuchiha",
+            "number": 3,
+            "firstGame": "guess-number"
+        },
+        {
+            "username": "astyurrr",
+            "number": 4,
+            "firstGame": "remember-the-sequence"
+        }
+    ]
+}
