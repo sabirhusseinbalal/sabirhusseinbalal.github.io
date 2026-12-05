@@ -1,26 +1,6 @@
 {
     "games": [
         {
-            "name": "Matrica",
-            "author": "astyurrr",
-            "url": "games/astyurrr/Remember-the-sequence/",
-            "description": "A simple memory game. Observe the highlighted tiles, and click the tiles in the same sequence.",
-            "platforms": [
-                "desktop"
-            ],
-            "controls": [
-                "mouse",
-                "click"
-            ],
-            "tags": [
-                "memory",
-                "puzzle",
-                "casual"
-            ],
-            "likesIssue": null,
-            "firstContributor": false
-        },
-        {
             "name": "Guess Number Game",
             "author": "it4chiuchiha",
             "url": "games/it4chiuchiha/guess-number/",
@@ -79,10 +59,6 @@
     ],
     "contributors": [
         {
-            "username": "astyurrr",
-            "profile": "https://github.com/astyurrr"
-        },
-        {
             "username": "it4chiuchiha",
             "profile": "https://github.com/it4chiuchiha"
         },
@@ -95,6 +71,6 @@
             "profile": "https://github.com/wiredkonst"
         }
     ],
-    "totalGames": 4,
-    "totalContributors": 4
+    "totalGames": 3,
+    "totalContributors": 3
 }
