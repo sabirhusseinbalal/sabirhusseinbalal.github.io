@@ -118,12 +118,16 @@
         <!-- Community Statistics -->
         <section class="stats" aria-label="Community statistics">
           <div class="stat">
-            <h2 class="stat-number" id="total-games">0</h2>
+            <h2 class="stat-number" id="total-games">
+              <!-- TOTAL_GAMES:START -->0<!-- TOTAL_GAMES:END -->
+            </h2>
             <p>Games</p>
           </div>
 
           <div class="stat">
-            <h2 class="stat-number" id="total-contributors">0</h2>
+            <h2 class="stat-number" id="total-contributors">
+              <!-- TOTAL_CONTRIBUTORS:START -->0<!-- TOTAL_CONTRIBUTORS:END -->
+            </h2>
             <p>Contributors</p>
           </div>
         </section>
@@ -138,11 +142,15 @@
             </div>
           </div>
 
-          <div class="games" id="game-list">
-            <p class="empty-message">
-              Our game collection is getting ready. Check back soon!
-            </p>
-          </div>
+        <div class="games" id="game-list">
+        
+          <!-- GAMES:START -->
+          <p class="empty-message">
+            Our game collection is getting ready. Check back soon!
+          </p>
+          <!-- GAMES:END -->
+        
+        </div>
         </section>
 
         <!-- Contributors Section -->
@@ -156,7 +164,13 @@
           </div>
 
           <div class="contributors" id="contributor-list">
-            <p class="empty-message">Our contributors will appear here.</p>
+          
+            <!-- CONTRIBUTORS:START -->
+            <p class="empty-message">
+              Our contributors will appear here.
+            </p>
+            <!-- CONTRIBUTORS:END -->
+          
           </div>
         </section>
 
