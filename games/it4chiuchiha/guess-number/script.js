@@ -7,11 +7,15 @@
       let secretNum = Math.floor(Math.random() * 100) + 1;
 
       function checkGuess() {
-        let val = parseInt(input.value);
+        const rawGuess = input.value.trim();
+        const val = Number(rawGuess);
 
-        if (!val || val < 1 || val > 100) {
-          msg.textContent = "Please enter a valid number between 1 and 100.";
+        if (!rawGuess || !Number.isInteger(val) || val < 1 || val > 100) {
+          msg.textContent = !rawGuess
+            ? "Please enter a guess between 1 and 100."
+            : "Please enter a whole number between 1 and 100.";
           msg.style.color = "red";
+          input.focus();
           return;
         }
 
