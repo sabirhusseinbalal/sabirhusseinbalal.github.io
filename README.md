@@ -1,4 +1,5 @@
 [![Open Source Love](https://firstcontributions.github.io/open-source-badges/badges/open-source-v1/open-source.svg)](https://sabirhusseinbalal.github.io/)
+[![Netlify Status](https://api.netlify.com/api/v1/badges/cdafb5aa-da9e-43c4-b515-74f7557f4203/deploy-status)](https://app.netlify.com/projects/sabirhusseinbalal/deploys)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 
