@@ -156,8 +156,14 @@
             "profile": "https://github.com/rahulkrishnavinod123-dev",
             "number": 10,
             "games": 0
+        },
+        {
+            "username": "mckaistudio",
+            "profile": "https://github.com/mckaistudio",
+            "number": 11,
+            "games": 0
         }
     ],
     "totalGames": 5,
-    "totalContributors": 10
+    "totalContributors": 11
 }
