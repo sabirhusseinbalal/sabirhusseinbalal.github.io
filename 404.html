@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 — Page Not Found</title>
+    <script>
+      // Redirect old /games/... links to the renamed repo
+      const path = window.location.pathname;
+      if (path.startsWith("/games/")) {
+        window.location.replace(
+          "https://sabirhusseinbalal.github.io/small-browser-games" + path
+        );
+      }
+    </script>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #0d0d0d;
+        color: #f5f5f5;
+        font-family: system-ui, -apple-system, sans-serif;
+        padding: 24px;
+        text-align: center;
+      }
+      .card { max-width: 440px; }
+      h1 { font-size: 4rem; color: #e63946; margin-bottom: 8px; }
+      p { color: #aaaaaa; margin-bottom: 24px; line-height: 1.5; }
+      .links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      a {
+        padding: 12px 20px;
+        border: 2px solid #e63946;
+        border-radius: 7px;
+        color: #ffffff;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.2s;
+      }
+      a.primary { background: #e63946; }
+      a:hover { opacity: 0.85; transform: translateY(-2px); }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>404</h1>
+      <p>That page doesn't exist here. Looking for Small Browser Games?</p>
+      <div class="links">
+        <a class="primary" href="/">Go Home</a>
+        <a href="https://sabirhusseinbalal.github.io/small-browser-games/">See Games</a>
+      </div>
+    </div>
+  </body>
+</html>
